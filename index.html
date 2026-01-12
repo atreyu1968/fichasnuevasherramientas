@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TDH Mastery: 100 Fichas de Estudio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flipped { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 1.5rem;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1);
+        }
+        .flip-card-back { transform: rotateY(180deg); }
+        .bg-card-front {
+            background: white;
+            border: 4px solid #f1f5f9;
+        }
+        .bg-card-back {
+            background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%);
+            color: #f8fafc;
+        }
+        .type-badge {
+            position: absolute;
+            top: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            padding: 0.35rem 1rem;
+            border-radius: 50px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col items-center py-10 px-4 font-sans text-slate-900">
+
+    <div class="max-w-2xl w-full">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-black text-slate-800 tracking-tight italic">TDH <span class="text-blue-600">INTENSO</span></h1>
+            <p class="text-slate-500 font-bold uppercase text-xs tracking-[0.2em] mt-2">100 Fichas de Tecnologías Habilitadoras</p>
+        </header>
+
+        <!-- Barra de progreso -->
+        <div class="mb-6">
+            <div class="flex justify-between text-[10px] mb-2 font-black text-slate-400 uppercase tracking-widest">
+                <span id="card-counter">Ficha 1 / 100</span>
+                <span id="progress-percent">1% Completado</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-3">
+                <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-700 ease-out" style="width: 1%"></div>
+            </div>
+        </div>
+
+        <!-- Categoría -->
+        <div id="category-pill" class="inline-block px-4 py-1.5 bg-blue-600 text-white text-[10px] font-black rounded-full mb-6 uppercase tracking-widest shadow-lg shadow-blue-200">
+            Cargando...
+        </div>
+
+        <!-- Tarjeta -->
+        <div class="perspective-1000 w-full h-[450px] relative mb-10" onclick="flipCard()">
+            <div id="card-inner" class="flip-card-inner w-full h-full">
+                <!-- Anverso -->
+                <div class="flip-card-front bg-card-front">
+                    <span id="type-badge-front" class="type-badge bg-slate-100 text-slate-600">TIPO</span>
+                    <div class="flex flex-col items-center">
+                        <p id="question-text" class="text-2xl md:text-3xl font-extrabold text-slate-800 leading-tight px-4">Cargando...</p>
+                        <div class="mt-12 flex flex-col items-center text-slate-300">
+                            <svg class="w-8 h-8 animate-bounce mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 16l-4-4m0 0l4-4m-4 4h18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+                            <span class="text-[10px] font-black uppercase tracking-[0.3em]">Click para girar</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Reverso -->
+                <div class="flip-card-back bg-card-back">
+                    <span class="type-badge bg-white/10 text-blue-200 border border-white/20">Respuesta Técnica</span>
+                    <div class="flex flex-col items-center px-4">
+                        <p id="answer-text" class="text-lg md:text-xl font-semibold leading-relaxed">Cargando...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="grid grid-cols-2 gap-6">
+            <button onclick="prevCard()" class="bg-white hover:bg-slate-50 text-slate-700 font-black py-5 px-8 rounded-3xl border-2 border-slate-200 transition-all flex justify-center items-center active:scale-90 uppercase text-xs tracking-widest">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path></svg>
+                Atrás
+            </button>
+            <button onclick="nextCard()" class="bg-blue-600 hover:bg-blue-700 text-white font-black py-5 px-8 rounded-3xl shadow-2xl shadow-blue-300 transition-all flex justify-center items-center active:scale-90 uppercase text-xs tracking-widest">
+                Siguiente
+                <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const cards = [
+            // --- PARTE 1: FICHAS 1-50 (Mantenidas y revisadas) ---
+            { t: "CONCEPTO", cat: "RA y RV", q: "¿Qué significan las siglas TDH?", a: "Tecnologías Habilitadoras Digitales: innovaciones que aceleran la transformación digital." },
+            { t: "DIFERENCIAS", cat: "RA y RV", q: "¿Cuál es la diferencia clave entre RV y RA?", a: "La RV te sumerge en un mundo 100% digital; la RA añade información digital sobre el mundo real." },
+            { t: "V O F", cat: "Realidad Virtual", q: "¿En la Realidad Virtual puedes ver a tus compañeros del taller?", a: "Falso. Estás totalmente aislado del entorno físico real." },
+            { t: "CASO DE USO", cat: "Realidad Virtual", q: "Para aprender a reparar baterías de 800V sin riesgo eléctrico, ¿qué usas?", a: "Realidad Virtual (RV). Permite el error sin peligro físico." },
+            { t: "ANALOGÍA", cat: "Realidad Virtual", q: "¿Con qué herramienta de entrenamiento de pilotos se compara la RV?", a: "Con el Simulador de Vuelo." },
+            { t: "CONCEPTO", cat: "Realidad Aumentada", q: "¿Cuál es el dispositivo más común para usar RA 'manos libres'?", a: "Gafas de Realidad Aumentada (ej. HoloLens)." },
+            { t: "CASO DE USO", cat: "Realidad Aumentada", q: "¿Cómo ayuda la RA a identificar pines de un conector complejo?", a: "Superpone un diagrama digital directamente sobre el conector físico." },
+            { t: "V O F", cat: "Realidad Aumentada", q: "¿La RA permite que un experto de otro país vea lo que tú estás viendo?", a: "Verdadero. Se llama Asistencia Remota en tiempo real." },
+            { t: "VENTAJA", cat: "Realidad Virtual", q: "¿Qué ahorra un taller al usar RV para formación?", a: "Ahorra en componentes reales, desgaste de herramientas y riesgos laborales." },
+            { t: "ANALOGÍA", cat: "Realidad Aumentada", q: "La RA es como tener un técnico experto...", a: "...susurrándote los pasos y dibujando en tu campo de visión." },
+            { t: "CONCEPTO", cat: "TDH", q: "¿Por qué se dice que las TDH son 'catalizadores'?", a: "Porque habilitan y aceleran el cambio, haciendo el taller más eficiente." },
+            { t: "V O F", cat: "RA y RV", q: "¿La RA sustituye totalmente la visión del mundo real?", a: "Falso. Solo la complementa con capas de información." },
+            { t: "CASO DE USO", cat: "Realidad Virtual", q: "Un técnico junior quiere memorizar el desmontaje de un motor. ¿Qué usa?", a: "RV. Permite la repetición infinita sin romper nada." },
+            { t: "CONCEPTO", cat: "Realidad Aumentada", q: "¿Qué es el 'Manual de Usuario Interactivo' con RA?", a: "Enfocar el salpicadero con el móvil y que aparezcan etiquetas explicando cada botón." },
+            { t: "V O F", cat: "Realidad Virtual", q: "¿La RV solo sirve para jugar?", a: "Falso. En el taller es una herramienta de formación de alto nivel técnico." },
+            { t: "CONCEPTO", cat: "Realidad Aumentada", q: "¿Qué significa el 'apriete de tornillos' asistido por RA?", a: "Ver el par de apriete exacto (ej. 40 Nm) flotando sobre el tornillo mientras lo aprietas." },
+            { t: "V O F", cat: "Realidad Virtual", q: "¿La RV permite simular un arco eléctrico si tocas donde no debes?", a: "Verdadero. Muestra las consecuencias del error para que no lo repitas en la realidad." },
+            { t: "CONCEPTO", cat: "RA y RV", q: "Menciona un beneficio ergonómico de las gafas de RA.", a: "Permiten consultar manuales sin soltar las herramientas ni mover la cabeza del coche." },
+            { t: "V O F", cat: "Realidad Aumentada", q: "¿Se puede usar la cámara del móvil para Realidad Aumentada?", a: "Verdadero. Es la forma más accesible de usar esta tecnología hoy en día." },
+            { t: "CONCEPTO", cat: "TDH", q: "¿Qué distingue a un técnico del siglo XXI según el manual?", a: "El dominio de estas nuevas herramientas digitales (TDH)." },
+            { t: "DIFERENCIAS", cat: "Impresión 3D", q: "¿En qué se diferencia la fabricación aditiva de la tradicional?", a: "La aditiva añade material capa a capa; la tradicional (sustractiva) quita material de un bloque." },
+            { t: "V O F", cat: "Impresión 3D", q: "¿La impresión 3D solo puede usar plástico?", a: "Falso. Ya existe impresión 3D en metal, resinas y fibra de carbono." },
+            { t: "CASO DE USO", cat: "Impresión 3D", q: "¿Por qué es vital para coches clásicos?", a: "Porque permite fabricar piezas descatalogadas que ya no existen en stock." },
+            { t: "CONCEPTO", cat: "Impresión 3D", q: "¿Qué es el 'Prototipado Rápido'?", a: "Crear una pieza de prueba en horas para verificar que encaja antes de la producción final." },
+            { t: "VENTAJA", cat: "Impresión 3D", q: "Menciona una ventaja de sostenibilidad de la impresión 3D.", a: "Genera mucho menos residuo de material (solo usa lo necesario)." },
+            { t: "CASO DE USO", cat: "Impresión 3D", q: "Necesitas un útil a medida para sujetar un sensor raro. ¿Qué haces?", a: "Diseñarlo e imprimirlo en 3D en el propio taller." },
+            { t: "V O F", cat: "Impresión 3D", q: "¿Las piezas impresas en 3D son siempre más débiles?", a: "Falso. Con materiales como el Nylon o Carbono se logran resistencias muy altas." },
+            { t: "CONCEPTO", cat: "Impresión 3D", q: "¿Qué archivo digital es la base para una impresora 3D?", a: "Un archivo de diseño 3D (normalmente .STL o similar)." },
+            { t: "ANALOGÍA", cat: "Impresión 3D", q: "La fabricación tradicional es como esculpir; la impresión 3D es como...", a: "...construir con piezas de LEGO desde la base hacia arriba." },
+            { t: "V O F", cat: "Impresión 3D", q: "¿Es más barato imprimir un útil que comprarlo original si tarda mucho en llegar?", a: "Sí, reduce el tiempo de espera y el coste de envío." },
+            { t: "CASO DE USO", cat: "Impresión 3D", q: "Un soporte de plástico del faro se ha roto. ¿Qué solución TDH aplicas?", a: "Impresión 3D para sustituir solo la patilla rota en lugar de cambiar el faro entero." },
+            { t: "CONCEPTO", cat: "Impresión 3D", q: "¿Qué significa 'fabricar bajo demanda'?", a: "Fabricar la pieza solo cuando se necesita, eliminando stocks innecesarios." },
+            { t: "V O F", cat: "Impresión 3D", q: "¿Se puede escanear una pieza rota para replicarla?", a: "Verdadero. Usando un escáner 3D y luego imprimiendo el resultado." },
+            { t: "CONCEPTO", cat: "Impresión 3D", q: "Menciona un beneficio de la fabricación local.", a: "Evita el transporte logístico y reduce la huella de carbono del recambio." },
+            { t: "CASO DE USO", cat: "Impresión 3D", q: "Diseñar un soporte personalizado para un móvil en un modelo de coche antiguo.", a: "Impresión 3D con filamento resistente al calor (ASA o ABS)." },
+            { t: "ANALOGÍA", cat: "Blockchain", q: "¿A qué figura profesional equivale el Blockchain?", a: "A un Notario Digital inalterable y distribuido." },
+            { t: "CONCEPTO", cat: "Blockchain", q: "¿Qué significa que el registro es inalterable?", a: "Que una vez que un dato se guarda, nadie puede borrarlo ni modificarlo." },
+            { t: "V O F", cat: "Blockchain", q: "¿El Blockchain es una base de datos centralizada?", a: "Falso. Es descentralizada: miles de copias idénticas aseguran la verdad." },
+            { t: "CASO DE USO", cat: "Blockchain", q: "¿Cómo evita el fraude en el kilometraje de coches usados?", a: "Guardando los kilómetros en cada ITV o revisión de forma que no se puedan 'bajar'." },
+            { t: "CONCEPTO", cat: "Blockchain", q: "¿Qué es el 'Pasaporte Digital' del vehículo?", a: "Un registro completo de vida: dueños, averías, piezas y mantenimiento garantizado." },
+            { t: "VENTAJA", cat: "Blockchain", q: "¿Cómo ayuda a la economía circular?", a: "Permite conocer el 'Estado de Salud' real de componentes para su reutilización segura." },
+            { t: "V O F", cat: "Blockchain", q: "¿El Blockchain garantiza la autenticidad de un recambio?", a: "Verdadero. Permite rastrear la pieza desde la fábrica hasta el taller (trazabilidad)." },
+            { t: "CASO DE USO", cat: "Blockchain", q: "Un cliente duda si el aceite que le has puesto es el que dice la factura.", a: "Blockchain permite certificar el origen del producto con un código QR seguro." },
+            { t: "SINERGIA", cat: "Sinergias", q: "¿Cómo se unen la RA y el Blockchain?", a: "Al ver la pieza con RA, las gafas consultan el Blockchain para confirmar si es original." },
+            { t: "SINERGIA", cat: "Sinergias", q: "¿Cómo se unen la Impresión 3D y el Blockchain?", a: "Blockchain asegura que pagas los derechos de autor al fabricante por imprimir su diseño." },
+            { t: "V O F", cat: "Blockchain", q: "¿Es posible engañar al sistema si todos los nodos tienen la misma información?", a: "Falso. Habría que hackear la mayoría de los nodos a la vez, lo cual es casi imposible." },
+            { t: "CONCEPTO", cat: "Blockchain", q: "¿Qué es un 'Smart Contract' (Contrato Inteligente)?", a: "Un código que ejecuta un pago automáticamente cuando se confirma que la pieza ha llegado al taller." },
+            { t: "V O F", cat: "Blockchain", q: "¿El Blockchain solo sirve para criptomonedas?", a: "Falso. En automoción sirve para la transparencia y la confianza en los datos." },
+            { t: "CONCEPTO", cat: "TDH", q: "¿Cuál es la verdadera revolución de las TDH según el manual?", a: "La combinación de todas ellas para crear flujos de trabajo inteligentes." },
+            { t: "RESUMEN", cat: "TDH", q: "¿Por qué es importante dominar estas herramientas hoy?", a: "Para ser un técnico más preciso, seguro, rentable y competitivo en el futuro." },
+
+            // --- PARTE 2: NUEVAS FICHAS 51-100 ---
+            { t: "RETO TÉCNICO", cat: "RA y RV", q: "¿Puede la RA avisar de la temperatura de un cable sin tocarlo?", a: "Sí, si se integra con una cámara térmica o sensores, superpone el dato en la vista del técnico." },
+            { t: "MITO VS REALIDAD", cat: "Realidad Virtual", q: "¿La RV causa mareos siempre?", a: "Mito. Los sistemas modernos de alta frecuencia de refresco eliminan casi totalmente el 'motion sickness'." },
+            { t: "CASO DE USO", cat: "Realidad Aumentada", q: "Un cliente no entiende por qué hay que cambiar una pieza interna. ¿Cómo ayuda la RA?", a: "Mostrando una animación 3D del funcionamiento interno sobre el motor real del cliente." },
+            { t: "CONCEPTO", cat: "Realidad Virtual", q: "¿Qué es la 'Inmersión Total'?", a: "La sensación de estar físicamente dentro del entorno digital, engañando a los sentidos." },
+            { t: "V O F", cat: "Realidad Aumentada", q: "¿La RA requiere siempre conexión a internet?", a: "Falso. Muchas guías pueden estar descargadas localmente en el dispositivo." },
+            { t: "CONCEPTO", cat: "Realidad Aumentada", q: "¿Qué es el 'Ocluir' en RA?", a: "Cuando un objeto virtual es tapado por un objeto real (ej. el motor tapa el esquema si te pones detrás)." },
+            { t: "CASO DE USO", cat: "Realidad Virtual", q: "Entrenamiento en incendios de baterías de litio. ¿Por qué RV?", a: "Porque recrear un incendio real es tóxico, caro y peligroso; en RV es gratis y seguro." },
+            { t: "VENTAJA", cat: "Realidad Aumentada", q: "Menciona un beneficio para la gestión de stocks.", a: "Mirar una estantería y ver etiquetas digitales con la cantidad de piezas sobrantes sin contar a mano." },
+            { t: "V O F", cat: "Realidad Virtual", q: "¿Se pueden sentir texturas en RV?", a: "Verdadero, mediante guantes hápticos que simulan la resistencia y el tacto." },
+            { t: "CONCEPTO", cat: "TDH", q: "¿Qué significa que las TDH rompen la 'curva de aprendizaje'?", a: "Que permiten aprender procesos complejos mucho más rápido que con métodos tradicionales." },
+            { t: "DIFERENCIAS", cat: "Impresión 3D", q: "¿Diferencia entre filamento PLA y filamento de Carbono?", a: "El PLA es fácil de imprimir y biodegradable; el de Carbono es extremadamente rígido y técnico." },
+            { t: "CASO DE USO", cat: "Impresión 3D", q: "¿Cómo reduce la impresión 3D el tiempo de inmovilización del coche?", a: "Evita esperar días a que llegue un recambio logístico si se puede fabricar al momento." },
+            { t: "V O F", cat: "Impresión 3D", q: "¿Se puede imprimir un neumático entero funcional hoy en día?", a: "Falso. Se pueden imprimir prototipos, pero la estructura del neumático real es multimetal/caucho compleja." },
+            { t: "CONCEPTO", cat: "Impresión 3D", q: "¿Qué es el 'G-Code'?", a: "El lenguaje de coordenadas que entiende la impresora 3D para saber dónde poner el material." },
+            { t: "VENTAJA", cat: "Impresión 3D", q: "¿Qué es el 'Almacén Digital'?", a: "Guardar planos 3D en la nube en lugar de tener miles de cajas de piezas físicas en el taller." },
+            { t: "MITO VS REALIDAD", cat: "Impresión 3D", q: "¿Las impresoras 3D son solo para prototipos feos?", a: "Mito. El post-procesado (lijado, pintado) deja piezas con acabado de fábrica." },
+            { t: "CASO DE USO", cat: "Impresión 3D", q: "Sustitución de una rejilla de ventilación de un coche de 1980.", a: "Escaneo 3D de la pieza original y fabricación aditiva con filamento resistente a rayos UV." },
+            { t: "V O F", cat: "Impresión 3D", q: "¿La impresión 3D gasta más energía que una fábrica enorme?", a: "Falso. Para piezas únicas, es mucho más eficiente energéticamente." },
+            { t: "CONCEPTO", cat: "Impresión 3D", q: "¿Qué es el 'Slicer' (Laminador)?", a: "El software que corta el modelo 3D en capas para que la impresora pueda leerlo." },
+            { t: "RETO TÉCNICO", cat: "Impresión 3D", q: "¿Por qué el calor del taller puede afectar a una impresión 3D?", a: "Porque las variaciones de temperatura pueden deformar la pieza mientras se enfría (warping)." },
+            { t: "CONCEPTO", cat: "Blockchain", q: "¿Qué es un 'Nodo' en Blockchain?", a: "Cada uno de los ordenadores que forman la red y guardan una copia de la cadena." },
+            { t: "V O F", cat: "Blockchain", q: "¿Blockchain es lo mismo que Bitcoin?", a: "Falso. Blockchain es la tecnología; Bitcoin es solo una aplicación de ella." },
+            { t: "CASO DE USO", cat: "Blockchain", q: "¿Cómo ayuda al reciclaje de baterías?", a: "Certifica cuántas veces se ha cargado y su estado real para decidir si va a 'segunda vida'." },
+            { t: "VENTAJA", cat: "Blockchain", q: "¿Cómo elimina a los 'intermediarios'?", a: "Al ser un registro compartido, no hace falta que una empresa externa certifique que el dato es real." },
+            { t: "CONCEPTO", cat: "Blockchain", q: "¿Qué es el 'Hash'?", a: "La huella digital única de cada bloque que lo conecta con el anterior de forma segura." },
+            { t: "V O F", cat: "Blockchain", q: "¿Es público o privado el Blockchain en automoción?", a: "Puede ser ambos. Normalmente son redes 'permisionadas' entre fabricantes y talleres." },
+            { t: "CASO DE USO", cat: "Blockchain", q: "Registro de una reparación en garantía.", a: "Blockchain impide que el taller o el cliente cambien la fecha de reparación para estafar a la marca." },
+            { t: "MITO VS REALIDAD", cat: "Blockchain", q: "¿Blockchain es imposible de hackear?", a: "Realidad (prácticamente). Haría falta una potencia de computación inalcanzable para cambiar todos los nodos." },
+            { t: "CONCEPTO", cat: "Blockchain", q: "¿Qué significa 'Trazabilidad de la Cuna a la Tumba'?", a: "Rastrear una pieza desde que se extrae el mineral hasta que se recicla al final de su vida." },
+            { t: "VENTAJA", cat: "Blockchain", q: "¿Cómo mejora la confianza del cliente?", a: "El cliente tiene un QR con el historial real de su coche sin miedo a que le engañen." },
+            { t: "SINERGIA", cat: "Sinergias", q: "Escáner 3D + Nube + Blockchain: ¿Qué logramos?", a: "Digitalizar una pieza, subir el diseño y asegurar la propiedad intelectual del diseñador." },
+            { t: "SINERGIA", cat: "Sinergias", q: "IA + RA: ¿Cómo se combinan?", a: "La IA identifica la pieza automáticamente y la RA muestra cómo desmontarla." },
+            { t: "RETO TÉCNICO", cat: "TDH", q: "¿Cuál es el mayor obstáculo para implantar TDH en un taller pequeño?", a: "El coste inicial de los equipos y la necesidad de formar al personal." },
+            { t: "V O F", cat: "TDH", q: "¿Las TDH quitan puestos de trabajo?", a: "Falso. Transforman el trabajo: hacen falta técnicos más cualificados para manejarlas." },
+            { t: "CONCEPTO", cat: "TDH", q: "¿Qué es un 'Gemelo Digital'?", a: "Una copia virtual exacta de un motor real para hacer pruebas sin tocar el motor físico." },
+            { t: "CASO DE USO", cat: "Realidad Aumentada", q: "Comprobación de niveles de aceite en flotas industriales.", a: "Gafas de RA que resaltan en rojo si el nivel detectado por sensor es bajo." },
+            { t: "VENTAJA", cat: "Realidad Virtual", q: "¿Cómo ayuda a la salud mental del técnico?", a: "Reduce el estrés ante reparaciones críticas al haberlas practicado mil veces en virtual." },
+            { t: "V O F", cat: "Impresión 3D", q: "¿Se puede imprimir comida para el descanso de los mecánicos?", a: "Verdadero. Existen impresoras 3D de chocolate/pasta, aunque no es su uso principal en taller." },
+            { t: "CONCEPTO", cat: "Blockchain", q: "¿Qué es la 'Tokenización' de un vehículo?", a: "Dividir el valor o la propiedad del coche en partes digitales seguras." },
+            { t: "CASO DE USO", cat: "Blockchain", q: "Verificación de aceites usados reciclados.", a: "Asegurar que el aceite retirado llega realmente a la planta de reciclaje y no se vierte al mar." },
+            { t: "DIFERENCIAS", cat: "RA y RV", q: "¿Qué tecnología cansa más la vista?", a: "Suele ser la RV por el aislamiento; la RA permite descansar al mirar al entorno real." },
+            { t: "V O F", cat: "TDH", q: "¿El 5G es necesario para las TDH?", a: "No es obligatorio, pero facilita enormemente la velocidad de la RA remota y el Blockchain." },
+            { t: "VENTAJA", cat: "Impresión 3D", q: "Personalización masiva: ¿Qué es?", a: "Hacer piezas únicas para cada cliente al mismo coste que piezas estándar." },
+            { t: "CONCEPTO", cat: "Realidad Aumentada", q: "¿Qué son los 'Marcadores' en RA?", a: "Imágenes o códigos que el software reconoce para saber dónde colocar la información digital." },
+            { t: "CASO DE USO", cat: "Realidad Virtual", q: "Diseño ergonómico de un nuevo puesto de trabajo en el taller.", a: "Usar RV para ver si las herramientas están a mano antes de mover los muebles reales." },
+            { t: "V O F", cat: "Blockchain", q: "¿Blockchain es malo para el medio ambiente?", a: "Depende. Las redes modernas de 'Prueba de Participación' gastan poquísima energía." },
+            { t: "RETO TÉCNICO", cat: "Blockchain", q: "¿Qué pasa si pierdes la 'Clave Privada' de tu Blockchain?", a: "Pierdes el acceso a tus registros para siempre; la seguridad es total." },
+            { t: "SINERGIA", cat: "Sinergias", q: "Blockchain + Sensores IoT: ¿Qué hacen?", a: "Los sensores graban datos (ej. temperatura) directamente en el Blockchain sin intervención humana." },
+            { t: "CONCEPTO", cat: "TDH", q: "¿Qué es la 'Interoperabilidad'?", a: "Que la impresora 3D, las gafas de RA y el Blockchain puedan hablar entre sí sin errores." },
+            { t: "RESUMEN FINAL", cat: "TDH", q: "¿Por qué el taller 4.0 es el 'Taller del Mañana'?", a: "Porque usa la tecnología para ser transparente, rápido, ecológico y altamente profesional." }
+        ];
+
+        let currentIndex = 0;
+        const cardInner = document.getElementById('card-inner');
+        const questionText = document.getElementById('question-text');
+        const answerText = document.getElementById('answer-text');
+        const cardCounter = document.getElementById('card-counter');
+        const categoryPill = document.getElementById('category-pill');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+        const typeBadgeFront = document.getElementById('type-badge-front');
+
+        function updateCard() {
+            cardInner.classList.remove('flipped');
+            
+            setTimeout(() => {
+                const current = cards[currentIndex];
+                questionText.innerText = current.q;
+                answerText.innerText = current.a;
+                categoryPill.innerText = current.cat;
+                typeBadgeFront.innerText = current.t;
+                cardCounter.innerText = `Ficha ${currentIndex + 1} / ${cards.length}`;
+                
+                const progress = ((currentIndex + 1) / cards.length) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressPercent.innerText = `${Math.round(progress)}% Completado`;
+
+                const colors = {
+                    "V O F": "bg-amber-100 text-amber-700 border border-amber-200",
+                    "ANALOGÍA": "bg-purple-100 text-purple-700 border border-purple-200",
+                    "CASO DE USO": "bg-emerald-100 text-emerald-700 border border-emerald-200",
+                    "CONCEPTO": "bg-blue-100 text-blue-700 border border-blue-200",
+                    "DIFERENCIAS": "bg-rose-100 text-rose-700 border border-rose-200",
+                    "VENTAJA": "bg-indigo-100 text-indigo-700 border border-indigo-200",
+                    "SINERGIA": "bg-cyan-100 text-cyan-700 border border-cyan-200",
+                    "RETO TÉCNICO": "bg-orange-100 text-orange-700 border border-orange-200",
+                    "MITO VS REALIDAD": "bg-red-100 text-red-700 border border-red-200",
+                    "RESUMEN": "bg-slate-900 text-white",
+                    "RESUMEN FINAL": "bg-slate-900 text-white"
+                };
+                typeBadgeFront.className = `type-badge ${colors[current.t] || 'bg-slate-100 text-slate-500'}`;
+            }, 150);
+        }
+
+        function flipCard() { cardInner.classList.toggle('flipped'); }
+        function nextCard() { if (currentIndex < cards.length - 1) { currentIndex++; updateCard(); } else { currentIndex = 0; updateCard(); } }
+        function prevCard() { if (currentIndex > 0) { currentIndex--; updateCard(); } }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+            if (e.code === 'ArrowRight') nextCard();
+            if (e.code === 'ArrowLeft') prevCard();
+        });
+
+        window.onload = updateCard;
+    </script>
+</body>
+</html>
